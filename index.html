@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRED Between Bills: concept prototype (Team Athena, ProdCraft)</title>
+<style>
+:root{--bg:#0b0b0c;--card:#17171a;--card2:#1f1f23;--line:#2c2c31;--tx:#f4f4f5;--mut:#9a9aa3;--gold:#d4b26a;--grn:#4cc38a;--red:#ef6b5b;--amb:#e8a948}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#e9e9ec;color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px}
+.panel{width:330px;color:#1a1a1a}
+.panel h1{font-size:20px;margin-bottom:4px}
+.panel .sub{font-size:13px;color:#555;margin-bottom:14px}
+.panel .step{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:6px;background:#fff;border:1px solid #ddd}
+.panel .step.on{border-color:#111;background:#111;color:#fff}
+.panel .step b{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:var(--gold);color:#111;text-align:center;line-height:22px;font-size:12px}
+.panel .step span{font-size:13px;line-height:1.35}
+.panel .note{font-size:11px;color:#777;margin-top:12px;line-height:1.4}
+.phone{width:380px;height:780px;background:var(--bg);border-radius:44px;border:10px solid #111;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;color:var(--mut)}
+.top{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+.top .back{font-size:20px;cursor:pointer;color:var(--mut);width:20px}
+.top h2{font-size:17px;font-weight:600;flex:1}
+.logo{font-weight:800;letter-spacing:3px;font-size:16px}
+.scr{flex:1;overflow-y:auto;padding:0 16px 90px}
+.scr::-webkit-scrollbar{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.lbl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.big{font-size:26px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sm{font-size:12px;color:var(--mut)}
+.btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;background:var(--tx);color:#000;font-weight:700;font-size:14px;cursor:pointer;border:0;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.gold{color:var(--gold)} .grn{color:var(--grn)} .red{color:var(--red)} .amb{color:var(--amb)}
+.moment{background:linear-gradient(135deg,#2a2416,#17171a);border:1px solid #5a4a26}
+.chip{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;background:var(--card2);color:var(--mut);margin-right:4px}
+.cc{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cc:last-child{border-bottom:0}
+.dotc{width:34px;height:24px;border-radius:5px;flex-shrink:0}
+.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.tog{width:38px;height:22px;border-radius:11px;background:#444;position:relative;cursor:pointer;flex-shrink:0}
+.tog::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.tog.on{background:var(--grn)} .tog.on::after{left:18px}
+.nav{position:absolute;bottom:0;left:0;right:0;height:70px;background:#111;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--mut)}
+.nav div{cursor:pointer;text-align:center} .nav div.on{color:var(--tx)}
+.nav .ic{font-size:18px;display:block}
+input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:10px;border-radius:10px;font-size:14px;margin-top:6px}
+.rank{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--card2);margin-top:8px}
+.rank.best{border:1px solid var(--gold)}
+.n{width:22px;height:22px;border-radius:50%;background:#333;text-align:center;line-height:22px;font-size:12px;flex-shrink:0}
+.rank.best .n{background:var(--gold);color:#000}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+.alert{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.alert .ico{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.qr{width:200px;height:200px;margin:10px auto;border:2px solid var(--gold);border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;background:repeating-linear-gradient(45deg,#151517,#151517 10px,#1b1b1e 10px,#1b1b1e 20px)}
+.track{position:relative;padding-left:22px}
+.track div{position:relative;padding-bottom:14px;font-size:13px}
+.track div::before{content:'';position:absolute;left:-17px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--grn)}
+.track div.p::before{background:#555}
+.track::before{content:'';position:absolute;left:9px;top:6px;bottom:18px;width:2px;background:#333}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--grn);color:#000;padding:12px;border-radius:12px;font-size:13px;font-weight:600;display:none}
+.hidden{display:none}
+.disc{font-size:10px;color:#666;text-align:center;padding:6px}
+@media(max-width:820px){.panel{display:none}body{padding:0}.phone{border:0;border-radius:0;width:100%;height:100vh}}
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>CRED Between Bills</h1>
+  <div class="sub">Concept prototype by Team Athena for ProdCraft (IIM Udaipur). Persona: <b>Vikram</b>, 41, 4 cards, ₹77k monthly bills, a "Sleeping Whale".</div>
+  <div id="steps"></div>
+  <div class="note">Sample data and sample card rules only. A case-competition concept, not affiliated with or endorsed by CRED. Click any step or use the app.</div>
+</div>
+
+<div class="phone">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="top"><span class="back" id="back" onclick="go(hist.pop()||'home',true)">‹</span><h2 id="ttl"></h2></div>
+  <div class="scr" id="scr"></div>
+  <div class="toast" id="toast"></div>
+  <div class="nav">
+    <div data-s="home" onclick="go('home')"><span class="ic">⌂</span>Home</div>
+    <div data-s="cards" onclick="go('cards')"><span class="ic">▭</span>Cards</div>
+    <div data-s="scan" onclick="go('scan')"><span class="ic">⌗</span>Scan</div>
+    <div data-s="coins" onclick="go('coins')"><span class="ic">◎</span>Coins</div>
+  </div>
+</div>
+
+<script>
+const CARDS=[
+ {n:'HDFC Travel',c:'#2d4f8a',due:42300,d:'12 Dec',lim:500000,used:62000,auto:false},
+ {n:'Axis Rewards',c:'#8a2d4f',due:18900,d:'15 Dec',lim:30000,used:18900,auto:false},
+ {n:'ICICI Shopping',c:'#c46b2a',due:9600,d:'18 Dec',lim:150000,used:9600,auto:true},
+ {n:'CRED IndusInd RuPay',c:'#3a3a3a',due:6450,d:'20 Dec',lim:100000,used:6450,auto:false},
+];
+const inr=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+let coins=6240; const RATE=0.005;
+const hist=[]; let cur='home';
+const STEPS=[
+ ['home','Home shows one Moment: the need at hand (rent due), not 20 tiles'],
+ ['cards','Card Copilot: every due in one view, one-tap autopay, limit use per card'],
+ ['digest','Weekly digest: milestone, limit, fee and rule-change alerts with ₹ and dates'],
+ ['best','Best card to use: ₹40,000 flight, ranked by ₹ return after caps'],
+ ['compare','Card comparison across his own cards'],
+ ['coins','Coins with a floor value: 1,000 coins = ₹5, spend on any bill'],
+ ['pay','Pay a bill with coins applied; live tracker with BBPS reference'],
+ ['rent','RentPay 2.0: UPI autopay to landlord plus HRA receipts'],
+ ['scan','Scan & Pay Lite: RuPay credit card on UPI, opens in under a second'],
+];
+function steps(){document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<div class="step ${s[0]==cur?'on':''}" onclick="go('${s[0]}')"><b>${i+1}</b><span>${s[1]}</span></div>`).join('')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+const S={
+home:()=>['<span class="logo">CRED</span>',`
+ <div class="card moment"><div class="lbl gold">Moment · rent due in 2 days</div>
+ <div style="font-size:16px;font-weight:600">₹35,000 to Mr. Sharma on 1 Jan</div>
+ <div class="sm" style="margin-top:4px">Set UPI autopay once. We'll send your HRA receipt every month.</div>
+ <button class="btn" onclick="go('rent')">Set up rent autopay</button></div>
+ <div class="card" onclick="go('cards')" style="cursor:pointer"><div class="lbl">Due this cycle · 4 cards</div>
+ <div class="row"><div class="big">${inr(CARDS.reduce((a,c)=>a+c.due,0))}</div><span class="chip">next: ${CARDS[0].d}</span></div>
+ <div class="sm" style="margin-top:6px">${CARDS.filter(c=>c.auto).length} of 4 on autopay · tap to manage</div></div>
+ <div class="card" onclick="go('digest')" style="cursor:pointer"><div class="lbl">This week for you</div>
+ <div class="row"><span>₹5,500 more on HDFC waives a ₹2,500 fee</span><span class="gold">›</span></div>
+ <div class="row" style="margin-top:8px"><span>Axis is at 63% of its limit</span><span class="amb">›</span></div>
+ <div class="sm" style="margin-top:8px">+2 more alerts</div></div>
+ <div class="card" onclick="go('coins')" style="cursor:pointer"><div class="row"><div><div class="lbl">Your coins</div><div style="font-size:18px;font-weight:700">${coins.toLocaleString('en-IN')} <span class="sm">= ${inr(coins*RATE)}</span></div></div><span class="chip">fixed value</span></div></div>
+ <div class="row" style="gap:10px"><button class="btn ghost" onclick="go('best')">Which card to use?</button><button class="btn ghost" onclick="go('track')">Track payment</button></div>`],
+cards:()=>['Card Copilot',`
+ <div class="card"><div class="lbl">All dues in one view</div>
+ ${CARDS.map((c,i)=>{const u=c.used/c.lim;return `<div class="cc"><div class="dotc" style="background:${c.c}"></div><div style="flex:1"><div class="row"><b style="font-size:14px">${c.n}</b><b>${inr(c.due)}</b></div>
+ <div class="row sm"><span>Due ${c.d}</span><span class="${u>.3?'amb':''}">${Math.round(u*100)}% of limit used</span></div>
+ <div class="bar"><i style="width:${Math.min(100,u*100)}%;background:${u>.3?'var(--amb)':'var(--grn)'}"></i></div></div>
+ <div class="tog ${c.auto?'on':''}" title="Autopay" onclick="CARDS[${i}].auto=!CARDS[${i}].auto;toast(CARDS[${i}].auto?'Autopay on for ${c.n}: paid 2 days before due':'Autopay off');render()"></div></div>`}).join('')}
+ <div class="sm" style="margin-top:8px">Toggle = autopay 2 days before the due date, from your linked bank.</div></div>
+ <button class="btn" onclick="go('pay')">Pay HDFC Travel now</button>
+ <div class="row" style="gap:10px"><button class="btn ghost" onclick="go('compare')">Compare my cards</button><button class="btn ghost" onclick="go('digest')">Alerts (4)</button></div>`],
+digest:()=>['Your weekly card digest',`
+ <div class="card">
+ <div class="alert"><div class="ico gold">★</div><div><b>Fee waiver within reach</b><div class="sm">Spend ₹5,500 more on HDFC Travel by 31 Dec to waive the ₹2,500 annual fee.</div></div></div>
+ <div class="alert"><div class="ico amb">!</div><div><b>Axis Rewards at 63% of limit</b><div class="sm">Above 30% can pull your credit score down. Put the next ₹10,000 on HDFC Travel (12% used).</div></div></div>
+ <div class="alert"><div class="ico">₹</div><div><b>ICICI renewal fee on 6 Jan</b><div class="sm">₹499 + GST. You'd be waived at ₹1 lakh yearly spend; you're at ₹84,200.</div></div></div>
+ <div class="alert"><div class="ico red">↓</div><div><b>Axis lounge rule changes 1 Jan</b><div class="sm">Lounge access will need ₹50,000 spend per quarter. You spent ₹38,000 this quarter.</div></div></div>
+ </div>
+ <div class="sm">Max 2 alerts a week by default. Ignore a type twice and it mutes itself. <span class="gold" style="cursor:pointer" onclick="toast('Alert settings: weekly digest, max 2 nudges/week')">Settings</span></div>
+ <button class="btn" onclick="go('best')">Plan my next big spend</button>`],
+best:()=>['Best card to use',`
+ <div class="card"><div class="lbl">What are you paying for?</div>
+ <select id="cat" onchange="render()"><option value="travel">Flight booking</option><option value="shop">Online shopping</option><option value="upi">Small UPI payment</option></select>
+ <input id="amt" type="number" value="${window._amt||40000}" oninput="window._amt=this.value;rank()">
+ <div id="rk"></div>
+ <div class="sm" style="margin-top:10px">Same maths for every card, including CRED's own. Sample rules, checked 1 Dec 2026.</div></div>`],
+compare:()=>['Compare my cards',`
+ <div class="card"><table><tr><th></th><th>HDFC Travel</th><th>Axis Rewards</th><th>ICICI Shop</th><th>CRED RuPay</th></tr>
+ <tr><td class="sm">Travel</td><td class="gold">3%</td><td>2%</td><td>1%</td><td>1%</td></tr>
+ <tr><td class="sm">Shopping</td><td>1%</td><td>2%</td><td class="gold">5%</td><td>5%*</td></tr>
+ <tr><td class="sm">UPI</td><td>no</td><td>no</td><td>no</td><td class="gold">1%</td></tr>
+ <tr><td class="sm">Monthly cap</td><td>₹3,000</td><td>₹1,000</td><td>none</td><td>5k pts</td></tr>
+ <tr><td class="sm">Annual fee</td><td>₹2,500</td><td>₹1,000</td><td>₹499</td><td>₹499</td></tr>
+ <tr><td class="sm">Lounge</td><td>8/yr</td><td>4/yr</td><td>none</td><td>none</td></tr></table>
+ <div class="sm" style="margin-top:8px">*on CRED and partner e-commerce. Sample data.</div></div>
+ <div class="card"><b>Verdict for your spend mix</b><div class="sm" style="margin-top:4px">Keep all four. Put travel on HDFC, shopping on ICICI, daily UPI on CRED RuPay. No new card would save you more than ₹3,000 a year, so we don't suggest one.</div></div>`],
+coins:()=>['Coins',`
+ <div class="card"><div class="lbl">Balance</div><div class="big">${coins.toLocaleString('en-IN')} coins</div>
+ <div style="font-size:18px" class="gold">= ${inr(coins*RATE)} <span class="sm">fixed: 1,000 coins = ₹5</span></div>
+ <div class="sm" style="margin-top:6px">Earned only on bills paid on time. No lotteries, no expiry surprise.</div>
+ <button class="btn" onclick="go('pay')">Use on my HDFC bill</button></div>
+ <div class="card"><div class="lbl">How to spend</div>
+ <div class="cc"><span>Any card bill</span><span class="sm" style="margin-left:auto">full value</span></div>
+ <div class="cc"><span>Scan & Pay (UPI)</span><span class="sm" style="margin-left:auto">full value</span></div>
+ <div class="cc"><span>Store (price-matched)</span><span class="sm" style="margin-left:auto">full value</span></div></div>
+ <div class="sm">Older coins unlock up to ₹50 a month so the switch stays affordable.</div>`],
+pay:()=>['Pay HDFC Travel',`
+ <div class="card"><div class="row"><span>Bill amount</span><b>${inr(CARDS[0].due)}</b></div>
+ <div class="row" style="margin-top:8px"><span>Coins applied</span><b class="gold">− ${inr(Math.min(50,coins*RATE))}</b></div>
+ <div class="row" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><span>You pay</span><b>${inr(CARDS[0].due-Math.min(50,coins*RATE))}</b></div>
+ <div class="sm" style="margin-top:6px">From HDFC Bank savings ••2231 via Bharat Connect (BBPS)</div>
+ <button class="btn" onclick="coins=Math.max(0,coins-10000);go('track')">Pay now</button></div>`],
+track:()=>['Payment tracker',`
+ <div class="card"><div class="lbl">HDFC Travel · ${inr(CARDS[0].due-50)}</div>
+ <div class="track"><div>Paid from your bank · 9:41 AM</div><div>Sent to HDFC via Bharat Connect<br><span class="sm">Ref BBPS 4CR8Q2X7</span></div><div class="p">Credited to card <span class="sm">expected by 11:30 AM today</span></div></div>
+ <div class="sm">If not credited by 11:30 AM, we raise it with the bank for you. No ticket needed.</div></div>
+ <div class="card"><b class="grn">+ 386 coins earned</b><div class="sm">= ₹1.93 at the fixed rate, for paying 4 days early.</div></div>
+ <button class="btn ghost" onclick="go('home')">Back to home</button>`],
+rent:()=>['RentPay 2.0',`
+ <div class="card"><div class="lbl">Landlord</div><b>Mr. R. Sharma</b><div class="sm">sharma.r@okhdfc · verified · PAN on file</div>
+ <div class="row" style="margin-top:10px"><span>Monthly rent</span><b>₹35,000</b></div>
+ <div class="row" style="margin-top:6px"><span>Pay on</span><b>1st, by UPI autopay</b></div>
+ <div class="row" style="margin-top:6px"><span>From</span><b>HDFC Bank ••2231</b></div>
+ <button class="btn" onclick="toast('UPI autopay mandate created. HRA receipts on.');go('home')">Approve UPI autopay</button></div>
+ <div class="card"><b>HRA receipts, done for you</b><div class="sm" style="margin-top:4px">Monthly receipts with landlord PAN, and a yearly tax pack for your employer. Paid by bank UPI, as RBI rules require since Sept 2025.</div></div>`],
+scan:()=>['Scan & Pay',`
+ <div class="qr">point at any UPI QR</div>
+ <div class="card"><div class="lbl">Pay with</div>
+ <div class="rank best"><div class="dotc" style="background:#3a3a3a"></div><div style="flex:1"><b>CRED IndusInd RuPay</b><div class="sm">1% back as coins · ₹2,000 limit for small shops</div></div></div>
+ <div class="rank"><div class="dotc" style="background:#2d4f8a"></div><div style="flex:1"><b>HDFC Bank UPI</b><div class="sm">automatic fallback if the shop doesn't take credit</div></div></div>
+ <button class="btn" onclick="toast('Paid ₹120 to Ravi Tea Stall · +1 coin');">Simulate ₹120 tea stall payment</button></div>
+ <div class="sm">Opens straight from the home-screen widget, without the full app.</div>`],
+};
+const RULES={travel:[['HDFC Travel',.03,3000],['Axis Rewards',.02,800],['ICICI Shopping',.01,1e9],['CRED IndusInd RuPay',.01,1e9]],
+ shop:[['ICICI Shopping',.05,1e9],['CRED IndusInd RuPay',.05,250],['Axis Rewards',.02,800],['HDFC Travel',.01,3000]],
+ upi:[['CRED IndusInd RuPay',.01,1e9],['HDFC Travel',0,0],['Axis Rewards',0,0],['ICICI Shopping',0,0]]};
+function rank(){const cat=(document.getElementById('cat')||{}).value||'travel';const a=+((document.getElementById('amt')||{}).value||40000);
+ const r=RULES[cat].map(([n,p,cap])=>({n,v:Math.min(a*p,cap),capped:a*p>cap,cap})).sort((x,y)=>y.v-x.v);
+ document.getElementById('rk').innerHTML=r.map((x,i)=>`<div class="rank ${i==0?'best':''}"><div class="n">${i+1}</div><div style="flex:1"><b>${x.n}</b><div class="sm">${x.v==0?'no rewards here':x.capped?'capped at '+inr(x.cap)+' left this month':'no cap hit'}</div></div><b class="${i==0?'gold':''}">${inr(x.v)}</b></div>`).join('')}
+function render(){const [t,h]=S[cur]();document.getElementById('ttl').innerHTML=t;document.getElementById('scr').innerHTML=h+'<div class="disc">Concept prototype · sample data · not affiliated with CRED</div>';
+ document.getElementById('back').style.visibility=cur=='home'?'hidden':'visible';
+ document.querySelectorAll('.nav div').forEach(e=>e.classList.toggle('on',e.dataset.s==cur));
+ if(cur=='best'){const c=document.getElementById('cat');if(window._cat)c.value=window._cat;c.onchange=()=>{window._cat=c.value;rank()};rank()} steps()}
+function go(s,back){if(!back&&s!=cur)hist.push(cur);cur=s;render();document.getElementById('scr').scrollTop=0}
+render();
+</script>
+</body>
+</html>
